@@ -65,10 +65,26 @@ glab api "projects/<ID>/variables" -X POST -f key=GH_MIRROR_TOKEN \
    mirror-desde-gitlab.yml`) lo empuja a GitHub y el mismo SHA aparece allí.
 4. Commit de reversión en un lado para dejar el árbol limpio (también se espeja).
 
-### Resultado de la verificación al publicar v1.0.0
+### Resultado de la verificación al publicar v1.0.0 (2026-12-10)
 
-_Pendiente de rellenar con la comprobación real de esta publicación
-(ver el historial de commits `prueba(mirror): ...`)._
+- **Semilla ✅**: el commit inicial `3a0e46f` se empujó a ambos repos y
+  `git ls-remote` de GitHub y GitLab coincidieron desde el primer momento.
+  El workflow `build` de GitHub Actions pasó (Java 17 + .NET 8) en el
+  primer push.
+- **GitHub → GitLab ✅**: commit de prueba `277da9d` (`PRUEBA-ESPEJO.md`)
+  empujado solo a GitHub; el Action `mirror-a-gitlab` lo empujó a GitLab
+  en ~13 s y ambos `main` quedaron con el mismo SHA, sin tocar GitLab a mano.
+- **GitLab → GitHub ✅**: commit creado **directamente en GitLab** vía API
+  (`ee1ceb7`, `PRUEBA-DESDE-GITLAB.md`); al lanzar el sondeo
+  (`gh workflow run mirror-desde-gitlab.yml`, el mismo que corre solo cada
+  10 min) en ~12 s GitHub recibió ese mismo SHA. Los pipelines de GitLab CI
+  aparecieron en `failed` (sin cuota gratuita, igual que en proyectos
+  anteriores), por eso la vía efectiva GitLab→GitHub es el sondeo desde
+  GitHub Actions; el trabajo `mirror-a-github` queda configurado por si
+  GitLab recupera cuota.
+- **Limpieza ✅**: commit `ad05d5d` que retira ambos ficheros de prueba,
+  empujado solo a GitHub y espejado a GitLab automáticamente. Estado
+  final: árbol limpio y ambos repos con el mismo SHA.
 
 ## Si algún día deja de funcionar
 
